@@ -1,0 +1,148 @@
+import java.util.*;
+
+public class Main {
+
+    static class Vehicle {
+        int id, priority, arrival, charge, wait;
+        int charger, reserve;
+
+        Vehicle(int id, char type, int arrival, int charge,
+                int wait, int charger, int reserve) {
+            this.id = id;
+            this.priority = getPriority(type);
+            this.arrival = arrival;
+            this.charge = charge;
+            this.wait = wait;
+            this.charger = charger;
+            this.reserve = reserve;
+        }
+    }
+
+    static int getPriority(char type) {
+        if (type == 'A') return 1;
+        if (type == 'F') return 2;
+        if (type == 'P') return 3;
+        if (type == 'V') return 4;
+        return 5;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int m = sc.nextInt();
+        int k = sc.nextInt();
+
+        ArrayList<Vehicle> vehicles = new ArrayList<>();
+
+        ArrayList<Vehicle>[] reserved = new ArrayList[k];
+
+        for (int i = 0; i < k; i++) {
+            reserved[i] = new ArrayList<>();
+        }
+
+        for (int i = 0; i < m; i++) {
+            int id = sc.nextInt();
+            char type = sc.next().charAt(0);
+            int arrival = sc.nextInt();
+            int charge = sc.nextInt();
+            int wait = sc.nextInt();
+            int charger = sc.nextInt();
+            int reserve = sc.nextInt();
+
+            Vehicle v = new Vehicle(id, type, arrival,
+                    charge, wait, charger, reserve);
+
+            vehicles.add(v);
+
+            if (charger != -1) {
+                reserved[charger - 1].add(v);
+            }
+        }
+
+        for (int i = 0; i < k; i++) {
+            reserved[i].sort(
+                Comparator.comparingInt(v -> v.reserve)
+            );
+        }
+
+        int[] busy = new int[k];
+        int[] index = new int[k];
+
+        ArrayList<Vehicle> waiting = new ArrayList<>();
+
+        int done = 0;
+        int left = 0;
+        int maxWait = 0;
+
+        for (int t = 0; done < m; t++) {
+
+            for (int i = 0; i < m; i++) {
+                Vehicle v = vehicles.get(i);
+
+                if (v.charger == -1 && v.arrival == t) {
+                    waiting.add(v);
+                }
+            }
+
+            for (int i = 0; i < k; i++) {
+                if (index[i] < reserved[i].size()) {
+                    Vehicle v = reserved[i].get(index[i]);
+
+                    if (v.reserve == t) {
+                        busy[i] = t + v.charge;
+                        maxWait = Math.max(maxWait,
+                                t - v.arrival);
+                        done++;
+                        index[i]++;
+                    }
+                }
+            }
+
+            waiting.sort((a, b) -> {
+                if (a.priority != b.priority)
+                    return a.priority - b.priority;
+                if (a.arrival != b.arrival)
+                    return a.arrival - b.arrival;
+                return a.id - b.id;
+            });
+
+            for (int i = 0; i < k; i++) {
+
+                if (busy[i] > t) continue;
+
+                int next = Integer.MAX_VALUE;
+
+                if (index[i] < reserved[i].size()) {
+                    next = reserved[i].get(index[i]).reserve;
+                }
+
+                for (int j = 0; j < waiting.size(); j++) {
+                    Vehicle v = waiting.get(j);
+
+                    if (t + v.charge <= next) {
+                        busy[i] = t + v.charge;
+
+                        maxWait = Math.max(maxWait,
+                                t - v.arrival);
+
+                        waiting.remove(j);
+                        done++;
+                        break;
+                    }
+                }
+            }
+
+            for (int i = waiting.size() - 1; i >= 0; i--) {
+                Vehicle v = waiting.get(i);
+
+                if (t >= v.arrival + v.wait) {
+                    waiting.remove(i);
+                    left++;
+                    done++;
+                }
+            }
+        }
+
+        System.out.println(maxWait + " " + left);
+    }
+}
