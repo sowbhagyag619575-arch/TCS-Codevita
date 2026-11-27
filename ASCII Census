@@ -1,0 +1,99 @@
+import java.util.*;
+
+public class Census {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int r = sc.nextInt();
+        int c = sc.nextInt();
+
+        char[][] a = new char[r][c];
+
+        for (int i = 0; i < r; i++) {
+            String s = sc.next();
+            a[i] = s.toCharArray();
+        }
+
+        boolean[][] person = new boolean[r][c];
+
+        for (int i = 0; i < r - 2; i++) {
+            for (int j = 1; j < c - 1; j++) {
+                if (a[i][j] == 'O' &&
+                    a[i + 1][j - 1] == '/' &&
+                    a[i + 1][j] == '|' &&
+                    a[i + 1][j + 1] == '\\' &&
+                    a[i + 2][j - 1] == '/' &&
+                    a[i + 2][j + 1] == '\\') {
+                    person[i][j] = true;
+                }
+            }
+        }
+
+        int[][] h = new int[r][c + 1];
+        int[][] v = new int[r + 1][c];
+
+        for (int i = 0; i < r; i++) {
+            for (int j = 0; j < c; j++) {
+                h[i][j + 1] = h[i][j];
+                if (a[i][j] != '+' && a[i][j] != '-')
+                    h[i][j + 1]++;
+
+                v[i + 1][j] = v[i][j];
+                if (a[i][j] != '+' && a[i][j] != '|')
+                    v[i + 1][j]++;
+            }
+        }
+
+        int[][] d = new int[r + 1][c + 1];
+
+        for (int x = 0; x < r; x++) {
+            for (int y = x + 3; y < r; y++) {
+                for (int l = 0; l < c; l++) {
+                    for (int k = l + 3; k < c; k++) {
+
+                        if (a[x][l] != '+' || a[x][k] != '+' ||
+                            a[y][l] != '+' || a[y][k] != '+')
+                            continue;
+
+                        if (h[x][k + 1] - h[x][l] != 0 ||
+                            h[y][k + 1] - h[y][l] != 0)
+                            continue;
+
+                        if (v[y + 1][l] - v[x][l] != 0 ||
+                            v[y + 1][k] - v[x][k] != 0)
+                            continue;
+
+                        int r1 = x + 1;
+                        int r2 = y - 3;
+                        int c1 = l + 2;
+                        int c2 = k - 2;
+
+                        if (r1 > r2 || c1 > c2)
+                            continue;
+
+                        d[r1][c1]++;
+                        d[r2 + 1][c1]--;
+                        d[r1][c2 + 1]--;
+                        d[r2 + 1][c2 + 1]++;
+                    }
+                }
+            }
+        }
+
+        int ans = 0;
+
+        for (int i = 0; i < r; i++) {
+            for (int j = 0; j < c; j++) {
+                if (i > 0) d[i][j] += d[i - 1][j];
+                if (j > 0) d[i][j] += d[i][j - 1];
+                if (i > 0 && j > 0)
+                    d[i][j] -= d[i - 1][j - 1];
+
+                if (person[i][j] && d[i][j] > 0)
+                    ans++;
+            }
+        }
+
+        System.out.println(ans);
+    }
+}
