@@ -1,0 +1,55 @@
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args){
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int p = sc.nextInt();
+        int m = sc.nextInt();
+
+        int[][] departure = new int[m][n];
+        int[][] arrival = new int[m][n];
+
+        for(int i=0;i<p;i++){
+            int previous =0;
+            for(int j=0;j<m;j++){
+                int current = sc.nextInt();
+
+                if(current == 0){
+                    continue;
+                }
+
+                if(previous!=0 && previous!=current){
+                    int t=j-i;
+
+                    departure[t][previous-1]++;
+                    arrival[t][current-1]++;
+                }
+                previous=current;
+
+
+            }
+        }
+
+
+        int result =0;
+        for(int build =0;build<n;build++){
+            int totalArrival = 0;
+            int maxUmbrella = 0;
+            int totalDeparture =0;
+
+
+            for(int t=0;t<m-1;t++){
+                totalDeparture+=departure[t][build];
+                int need = totalDeparture-totalArrival;
+
+                maxUmbrella=Math.max(maxUmbrella,need);
+                totalArrival+=arrival[t][build];
+            }
+            result+=maxUmbrella;
+        }
+        System.out.println(result);
+    }
+    
+}
